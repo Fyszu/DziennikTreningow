@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Dziennik Treningów — GymLog</title>
+  <style>
+    /* =========================================
+       ZMIENNE I RESET (CIEMNY MOTYW SPORTOWY)
+       ========================================= */
+    :root {
+      --bg: #0f172a;
+      --bg-elevated: #1e293b;
+      --bg-card-hover: #273549;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.35);
+
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.35);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --nav-height: 68px;
+      --header-height: 60px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Kontener główny wyśrodkowany dla desktopu, pełnoekranowy na mobile */
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-top: var(--header-height);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
+    }
+
+    /* =========================================
+       GÓRNY PASEK NAGŁÓWKA
+       ========================================= */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 640px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #022c22;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      min-height: 40px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn-header:hover {
+      background: var(--bg-card-hover);
+      border-color: #475569;
+    }
+
+    .btn-header:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================
+       SEKCJE I ZAKŁADKI (WIDOKI)
+       ========================================= */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 10px;
+    }
+
+    .section-header:first-child {
+      margin-top: 4px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.emerald { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .dot.sky { background: var(--sky); box-shadow: 0 0 8px var(--sky); }
+    .dot.amber { background: var(--amber); }
+
+    .badge-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       KARTY PARTII (EKRAN 1: ZALECANE)
+       ========================================= */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .part-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .part-card.recommended {
+      border-color: var(--emerald-border);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--bg-elevated) 65%);
+    }
+
+    .part-card.alternative {
+      border-color: var(--sky-border);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.06), var(--bg-elevated) 65%);
+    }
+
+    .part-card.recovering {
+      opacity: 0.78;
+      border-color: rgba(51, 65, 85, 0.8);
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    .part-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .part-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .part-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .part-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .lock-reason {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--amber);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .btn-quick-log {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .btn-quick-log:active {
+      transform: scale(0.95);
+    }
+
+    .btn-quick-log.emerald {
+      background: var(--emerald);
+      color: #022c22;
+    }
+
+    .btn-quick-log.sky {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky-border);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 24px 16px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* =========================================
+       EKRAN 2: ZAPISZ TRENING
+       ========================================= */
+    .form-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .date-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .date-input {
+      flex: 1;
+      min-width: 150px;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .btn-chip {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-chip.active, .btn-chip:hover {
+      color: var(--text-main);
+      border-color: var(--sky);
+      background: var(--sky-bg);
+    }
+
+    /* Siatka 9 kafelków partii */
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 380px) {
+      .parts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .part-tile {
+      position: relative;
+      min-height: 78px;
+      padding: 10px 8px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .part-tile:hover {
+      border-color: #475569;
+    }
+
+    .part-tile.selected {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      box-shadow: 0 0 0 1px var(--emerald);
+    }
+
+    .tile-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tile-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tile-status.ready { color: var(--emerald); }
+    .tile-status.busy { color: var(--amber); }
+
+    .warning-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #fde68a;
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    .warning-banner.show {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .note-input {
+      width: 100%;
+      min-height: 46px;
+      background: var(--bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .note-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #022c22;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* =========================================
+       EKRAN 3: HISTORIA TRENINGÓW
+       ========================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-chip.active {
+      background: var(--sky-bg);
+      border-color: var(--sky);
+      color: var(--sky);
+    }
+
+    .history-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .history-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-part {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .history-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .history-note {
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+
+    .btn-delete {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-delete:hover {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    /* =========================================
+       DOLNY PASEK NAWIGACJI
+       ========================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--emerald);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 36px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--emerald);
+    }
+
+    /* =========================================
+       MODALE (KOPIA/ZASADY ORAZ POTWIERDZENIA)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 20px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-section {
+      margin-bottom: 20px;
+    }
+
+    .modal-section h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-action {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-action:hover {
+      border-color: var(--sky);
+      background: var(--sky-bg);
+    }
+
+    .btn-action.danger {
+      color: var(--rose);
+      border-color: var(--rose-border);
+      background: var(--rose-bg);
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .rules-table th, .rules-table td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rules-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rules-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .cross-rule-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      font-size: 0.84rem;
+      color: #fde68a;
+    }
+
+    .cross-rule-box ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .cross-rule-box li {
+      margin-bottom: 4px;
+    }
+
+    /* Dialog potwierdzenia */
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .confirm-actions button {
+      flex: 1;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================
+       TOAST (POWIADOMIENIA)
+       ========================================= */
+    .toast-container {
+      position: fixed;
+      top: calc(var(--header-height) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #064e3b;
+      color: #ecfdf5;
+      border: 1px solid var(--emerald);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease-out;
+    }
+
+    .toast.info {
+      background: #0c4a6e;
+      border-color: var(--sky);
+      color: #f0f9ff;
+    }
+
+    .toast.error {
+      background: #881337;
+      border-color: var(--rose);
+      color: #fff1f2;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GÓRNY PASEK NAGŁÓWKA -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11v11h-11z" opacity="0"/>
+            <path d="M14.4 14.4 9.6 9.6"/>
+            <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/>
+            <path d="m21.5 21.5-1.4-1.4"/>
+            <path d="M3.9 3.9 2.5 2.5"/>
+            <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Dziennik Treningów</h1>
+          <span>GymLog PWA</span>
+        </div>
+      </div>
+      <button class="btn-header" id="openSettingsBtn" type="button" aria-label="Kopia zapasowa i zasady">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Kopia / Zasady</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- POWIADOMIENIA TOAST -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- GŁÓWNA ZAWARTOŚĆ -->
+  <div class="app-shell">
+    <main class="main-content">
+
+      <!-- EKRAN 1: ZALECANE TRENINGI -->
+      <section id="view-recommended" class="view-panel active" aria-label="Zalecane treningi">
+        <div class="section-header">
+          <div class="section-title"><span class="dot emerald"></span>Zalecane teraz</div>
+          <span class="badge-count" id="countRecommended">0</span>
+        </div>
+        <div class="cards-stack" id="listRecommended"></div>
+
+        <div class="section-header">
+          <div class="section-title"><span class="dot sky"></span>Alternatywnie</div>
+          <span class="badge-count" id="countAlternative">0</span>
+        </div>
+        <div class="cards-stack" id="listAlternative"></div>
+
+        <div class="section-header">
+          <div class="section-title"><span class="dot amber"></span>W trakcie regeneracji</div>
+          <span class="badge-count" id="countRecovering">0</span>
+        </div>
+        <div class="cards-stack" id="listRecovering"></div>
+      </section>
+
+      <!-- EKRAN 2: ZAPISZ TRENING -->
+      <section id="view-log" class="view-panel" aria-label="Zapisz trening">
+        <div class="form-card">
+          <label class="form-label" for="workoutDate">Data treningu</label>
+          <div class="date-row">
+            <input type="date" id="workoutDate" class="date-input">
+            <button type="button" class="btn-chip active" id="btnDateToday">Dzisiaj</button>
+            <button type="button" class="btn-chip" id="btnDateYesterday">Wczoraj</button>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <span class="form-label">Wybierz partię ciała</span>
+          <div class="parts-grid" id="logPartsGrid"></div>
+          <div class="warning-banner" id="recoveryWarning">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span id="recoveryWarningText"></span>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <label class="form-label" for="workoutNote">Notatka (opcjonalnie)</label>
+          <input type="text" id="workoutNote" class="note-input" placeholder="np. 80 kg 4x8, świetna pompa..." maxlength="140">
+        </div>
+
+        <button type="button" class="btn-primary" id="btnSaveWorkout" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>Zapisz trening</span>
+        </button>
+      </section>
+
+      <!-- EKRAN 3: HISTORIA TRENINGÓW -->
+      <section id="view-history" class="view-panel" aria-label="Historia treningów">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">Wszystkie</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="stat7Days">0</div>
+            <div class="stat-label">Ost. 7 dni</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="stat30Days">0</div>
+            <div class="stat-label">Ost. 30 dni</div>
+          </div>
+        </div>
+
+        <div class="filter-scroll" id="historyFilters"></div>
+        <div class="cards-stack" id="historyList"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- DOLNY PASEK NAWIGACJI -->
+  <nav class="bottom-nav" aria-label="Główna nawigacja">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-target="recommended" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Zalecane</span>
+      </button>
+      <button class="nav-btn" data-target="log" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Zapisz</span>
+      </button>
+      <button class="nav-btn" data-target="history" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>Historia</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: KOPIA ZAPASOWA I ZASADY -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">Kopia zapasowa i zasady</h2>
+        <button class="btn-close" id="closeSettingsBtn" type="button" aria-label="Zamknij">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-section">
+        <h3>Kopia zapasowa danych</h3>
+        <div class="action-grid">
+          <button type="button" class="btn-action" id="btnExportJson">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Eksportuj JSON
+          </button>
+          <button type="button" class="btn-action" id="btnExportCsv">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            Eksportuj CSV (Excel)
+          </button>
+          <button type="button" class="btn-action" id="btnImportJson">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Importuj JSON
+          </button>
+          <button type="button" class="btn-action" id="btnLoadSample">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Przykładowe dane
+          </button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+        <div style="margin-top: 10px;">
+          <button type="button" class="btn-action danger" id="btnClearAll" style="width:100%;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Wyczyść wszystkie dane
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-section" style="margin-bottom: 0;">
+        <h3>Zasady regeneracji</h3>
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Partia ciała</th>
+              <th>Czas regeneracji</th>
+            </tr>
+          </thead>
+          <tbody id="rulesTableBody"></tbody>
+        </table>
+        <div class="cross-rule-box">
+          <strong>Reguły krzyżowe (blokady):</strong>
+          <ul>
+            <li>Po treningu <strong>Drążki</strong>: min. <strong>2 dni</strong> przerwy przed <strong>Klata</strong>, <strong>Barki</strong> oraz <strong>Brzuch</strong>.</li>
+            <li>Po treningu <strong>Klata</strong> lub <strong>Barki</strong>: min. <strong>2 dni</strong> przerwy przed <strong>Drążki</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POTWIERDZENIA (ZAMIAST NATYWNEGO confirm()) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-sheet" style="max-width: 400px;">
+      <h2 class="modal-title" id="confirmTitle" style="margin-bottom: 8px;">Potwierdź</h2>
+      <p id="confirmMessage" style="color: var(--text-muted); font-size: 0.92rem;"></p>
+      <div class="confirm-actions">
+        <button type="button" id="confirmCancelBtn" style="background: var(--bg); color: var(--text-main);">Anuluj</button>
+        <button type="button" id="confirmOkBtn" style="background: var(--rose); color: #fff; border-color: var(--rose);">Potwierdź</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         KONFIGURACJA PARTII I ZASAD REGENERACJI
+         ========================================= */
+      const STORAGE_KEY = 'dziennik_treningow_v1';
+
+      // Kolejność wyświetlania kafelków na ekranie "Zapisz"
+      const BODY_PARTS = [
+        { id: 'Kardio',     days: 1 },
+        { id: 'Biceps',     days: 3 },
+        { id: 'Triceps',    days: 3 },
+        { id: 'Przedramię', days: 1 },
+        { id: 'Klata',      days: 4 },
+        { id: 'Barki',      days: 4 },
+        { id: 'Nogi',       days: 4 },
+        { id: 'Drążki',     days: 4 },
+        { id: 'Brzuch',     days: 2 }
+      ];
+
+      // Reguły krzyżowe: dla danej partii lista partii blokujących ją na X dni
+      const CROSS_RULES = {
+        'Klata':  [{ source: 'Drążki', days: 2 }],
+        'Barki':  [{ source: 'Drążki', days: 2 }],
+        'Brzuch': [{ source: 'Drążki', days: 2 }],
+        'Drążki': [
+          { source: 'Klata', days: 2 },
+          { source: 'Barki', days: 2 }
+        ]
+      };
+
+      /* =========================================
+         STAN APLIKACJI
+         ========================================= */
+      let workouts = [];
+      let selectedPartForLog = null;
+      let activeHistoryFilter = 'Wszystkie';
+      let confirmCallback = null;
+
+      /* =========================================
+         POMOCNIKI DAT (LOKALNE DNI KALENDARZOWE)
+         ========================================= */
+      function getTodayYMD() {
+        const now = new Date();
+        return formatDateYMD(now);
+      }
+
+      function formatDateYMD(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseYMD(ymd) {
+        const [y, m, d] = ymd.split('-').map(Number);
+        return new Date(y, m - 1, d, 0, 0, 0, 0);
+      }
+
+      function addDaysYMD(ymd, days) {
+        const dt = parseYMD(ymd);
+        dt.setDate(dt.getDate() + days);
+        return formatDateYMD(dt);
+      }
+
+      // Zwraca różnicę w pełnych dniach kalendarzowych: (dateB - dateA)
+      function diffDaysYMD(dateA, dateB) {
+        const a = parseYMD(dateA);
+        const b = parseYMD(dateB);
+        return Math.round((b.getTime() - a.getTime()) / 86400000);
+      }
+
+      function formatDisplayDate(ymd) {
+        const [y, m, d] = ymd.split('-');
+        return `${d}.${m}.${y}`;
+      }
+
+      function formatDaysAgo(days) {
+        if (days === 0) return 'dzisiaj';
+        if (days === 1) return 'wczoraj';
+        if (days < 0) return `za ${Math.abs(days)} ${pluralDni(Math.abs(days))}`;
+        return `${days} ${pluralDni(days)} temu`;
+      }
+
+      function pluralDni(n) {
+        return n === 1 ? 'dzień' : 'dni';
+      }
+
+      /* =========================================
+         TRWAŁY ZAPIS (localStorage)
+         ========================================= */
+      function loadWorkouts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(w => w && typeof w.part === 'string' && typeof w.date === 'string');
+        } catch (err) {
+          console.error('Błąd odczytu localStorage:', err);
+          return [];
+        }
+      }
+
+      function saveWorkouts() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(workouts));
+        } catch (err) {
+          showToast('Nie udało się zapisać danych w pamięci przeglądarki.', 'error');
+        }
+      }
+
+      /* =========================================
+         SILNIK REGENERACJI I ZALECEŃ
+         ========================================= */
+      function getLastWorkoutDateMap(referenceDate) {
+        // Mapa: nazwa partii -> najnowsza data treningu (<= referenceDate lub ogólnie najnowsza)
+        const lastMap = {};
+        for (const w of workouts) {
+          // Ignorujemy ewentualne przyszłe wpisy względem dnia odniesienia
+          if (w.date > referenceDate) continue;
+          if (!lastMap[w.part] || w.date > lastMap[w.part]) {
+            lastMap[w.part] = w.date;
+          }
+        }
+        return lastMap;
+      }
+
+      function evaluatePartStatus(partObj, referenceDate, lastMap) {
+        const lastOwn = lastMap[partObj.id] || null;
+        let readyDate = null;
+        let blockers = [];
+
+        // 1. Własna regeneracja
+        if (lastOwn) {
+          const ownReady = addDaysYMD(lastOwn, partObj.days);
+          if (ownReady > referenceDate) {
+            const daysLeft = diffDaysYMD(referenceDate, ownReady);
+            blockers.push({
+              type: 'own',
+              source: partObj.id,
+              readyDate: ownReady,
+              daysLeft
+            });
+          }
+          readyDate = ownReady;
+        }
+
+        // 2. Reguły krzyżowe
+        const crossList = CROSS_RULES[partObj.id] || [];
+        for (const rule of crossList) {
+          const lastSource = lastMap[rule.source];
+          if (lastSource) {
+            const crossReady = addDaysYMD(lastSource, rule.days);
+            if (!readyDate || crossReady > readyDate) {
+              readyDate = crossReady;
+            }
+            if (crossReady > referenceDate) {
+              const daysLeft = diffDaysYMD(referenceDate, crossReady);
+              blockers.push({
+                type: 'cross',
+                source: rule.source,
+                readyDate: crossReady,
+                daysLeft
+              });
+            }
+          }
+        }
+
+        const isReady = blockers.length === 0;
+
+        // Najdłuższa blokada jako główny powód
+        let primaryBlocker = null;
+        if (!isReady) {
+          blockers.sort((a, b) => b.daysLeft - a.daysLeft);
+          primaryBlocker = blockers[0];
+        }
+
+        const daysSinceLast = lastOwn ? diffDaysYMD(lastOwn, referenceDate) : null;
+
+        return {
+          id: partObj.id,
+          recoveryDays: partObj.days,
+          lastDate: lastOwn,
+          daysSinceLast,
+          isReady,
+          readyDate,
+          daysUntilReady: primaryBlocker ? primaryBlocker.daysLeft : 0,
+          primaryBlocker,
+          allBlockers: blockers
+        };
+      }
+
+      function computeAllStatuses(referenceDate) {
+        const lastMap = getLastWorkoutDateMap(referenceDate);
+        return BODY_PARTS.map((p, idx) => ({
+          ...evaluatePartStatus(p, referenceDate, lastMap),
+          orderIndex: idx
+        }));
+      }
+
+      /* =========================================
+         RENDEROWANIE EKRANU 1: ZALECANE
+         ========================================= */
+      function renderRecommendedView() {
+        const today = getTodayYMD();
+        const statuses = computeAllStatuses(today);
+
+        const readyList = statuses
+          .filter(s => s.isReady)
+          .sort((a, b) => {
+            // Nigdy nie robione mają najwyższy priorytet
+            if (!a.lastDate && !b.lastDate) return a.orderIndex - b.orderIndex;
+            if (!a.lastDate) return -1;
+            if (!b.lastDate) return 1;
+            // Najdawniej robione najpierw
+            if (a.lastDate !== b.lastDate) return a.lastDate < b.lastDate ? -1 : 1;
+            return a.orderIndex - b.orderIndex;
+          });
+
+        const recoveringList = statuses
+          .filter(s => !s.isReady)
+          .sort((a, b) => {
+            if (a.daysUntilReady !== b.daysUntilReady) return a.daysUntilReady - b.daysUntilReady;
+            return a.orderIndex - b.orderIndex;
+          });
+
+        // Podział na "Zalecane teraz" (top 3, lub top 2 gdy gotowych <= 3) oraz "Alternatywnie"
+        let topCount = 3;
+        if (readyList.length <= 3) {
+          topCount = Math.min(2, readyList.length);
+        }
+
+        const recommendedNow = readyList.slice(0, topCount);
+        const alternatives = readyList.slice(topCount);
+
+        document.getElementById('countRecommended').textContent = recommendedNow.length;
+        document.getElementById('countAlternative').textContent = alternatives.length;
+        document.getElementById('countRecovering').textContent = recoveringList.length;
+
+        renderStatusCards('listRecommended', recommendedNow, 'recommended', 'Wszystkie partie są obecnie w trakcie regeneracji.');
+        renderStatusCards('listAlternative', alternatives, 'alternative', 'Brak dodatkowych partii alternatywnych na dziś.');
+        renderStatusCards('listRecovering', recoveringList, 'recovering', 'Świetnie! Wszystkie partie są w pełni zregenerowane.');
+      }
+
+      function renderStatusCards(containerId, items, variant, emptyText) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        if (items.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.textContent = emptyText;
+          container.appendChild(empty);
+          return;
+        }
+
+        for (const item of items) {
+          const card = document.createElement('div');
+          card.className = `part-card ${variant}`;
+
+          const lastInfo = item.lastDate
+            ? `Ostatnio: ${formatDisplayDate(item.lastDate)} (${formatDaysAgo(item.daysSinceLast)})`
+            : 'Nigdy nie robiono';
+
+          let extraHtml = '';
+          if (variant === 'recovering' && item.primaryBlocker) {
+            const b = item.primaryBlocker;
+            const reasonText = b.type === 'own'
+              ? `Regeneracja własna: za ${b.daysLeft} ${pluralDni(b.daysLeft)}`
+              : `Blokada po: ${b.source} (za ${b.daysLeft} ${pluralDni(b.daysLeft)})`;
+            extraHtml = `<div class="lock-reason">${escapeHtml(reasonText)}</div>`;
+          }
+
+          let actionHtml = '';
+          if (variant === 'recommended' || variant === 'alternative') {
+            const btnClass = variant === 'recommended' ? 'emerald' : 'sky';
+            actionHtml = `
+              <button type="button" class="btn-quick-log ${btnClass}" data-quick-part="${escapeHtml(item.id)}">
+                + Zapisz dzisiaj
+              </button>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="part-info">
+              <div class="part-name-row">
+                <span class="part-name">${escapeHtml(item.id)}</span>
+              </div>
+              <div class="part-meta">${escapeHtml(lastInfo)}</div>
+              ${extraHtml}
+            </div>
+            ${actionHtml}
+          `;
+
+          container.appendChild(card);
+        }
+
+        // Podpięcie szybkiego zapisu
+        container.querySelectorAll('[data-quick-part]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const partName = btn.getAttribute('data-quick-part');
+            addWorkoutEntry(partName, getTodayYMD(), '');
+            showToast(`Zapisano trening: ${partName} (dzisiaj)`);
+          });
+        });
+      }
+
+      /* =========================================
+         RENDEROWANIE EKRANU 2: ZAPISZ TRENING
+         ========================================= */
+      function renderLogView() {
+        const dateInput = document.getElementById('workoutDate');
+        if (!dateInput.value) {
+          dateInput.value = getTodayYMD();
+        }
+        const selectedDate = dateInput.value;
+        const today = getTodayYMD();
+        const yesterday = addDaysYMD(today, -1);
+
+        document.getElementById('btnDateToday').classList.toggle('active', selectedDate === today);
+        document.getElementById('btnDateYesterday').classList.toggle('active', selectedDate === yesterday);
+
+        const statuses = computeAllStatuses(selectedDate);
+        const grid = document.getElementById('logPartsGrid');
+        grid.innerHTML = '';
+
+        for (const st of statuses) {
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'part-tile' + (selectedPartForLog === st.id ? ' selected' : '');
+
+          const statusDot = st.isReady ? 'emerald' : 'amber';
+          const statusClass = st.isReady ? 'ready' : 'busy';
+          const statusLabel = st.isReady
+            ? 'Gotowe'
+            : `Za ${st.daysUntilReady} ${pluralDni(st.daysUntilReady)}`;
+
+          tile.innerHTML = `
+            <span class="tile-name">${escapeHtml(st.id)}</span>
+            <span class="tile-status ${statusClass}">
+              <span class="dot ${statusDot}" style="width:7px;height:7px;box-shadow:none;"></span>
+              ${escapeHtml(statusLabel)}
+            </span>
+          `;
+
+          tile.addEventListener('click', () => {
+            selectedPartForLog = st.id;
+            renderLogView();
+          });
+
+          grid.appendChild(tile);
+        }
+
+        // Ostrzeżenie jeśli wybrana partia jest w regeneracji (bez twardego blokowania)
+        const warningBox = document.getElementById('recoveryWarning');
+        const warningText = document.getElementById('recoveryWarningText');
+        const currentStatus = statuses.find(s => s.id === selectedPartForLog);
+
+        if (currentStatus && !currentStatus.isReady && currentStatus.primaryBlocker) {
+          const b = currentStatus.primaryBlocker;
+          const msg = b.type === 'own'
+            ? `Uwaga: partia ${currentStatus.id} jest jeszcze w regeneracji (gotowa za ${b.daysLeft} ${pluralDni(b.daysLeft)}). Mimo to możesz zapisać trening.`
+            : `Uwaga: obowiązuje blokada krzyżowa po partii ${b.source} (jeszcze ${b.daysLeft} ${pluralDni(b.daysLeft)}). Mimo to możesz zapisać trening.`;
+          warningText.textContent = msg;
+          warningBox.classList.add('show');
+        } else {
+          warningBox.classList.remove('show');
+        }
+
+        document.getElementById('btnSaveWorkout').disabled = !selectedPartForLog;
+      }
+
+      /* =========================================
+         RENDEROWANIE EKRANU 3: HISTORIA
+         ========================================= */
+      function renderHistoryView() {
+        const today = getTodayYMD();
+        const total = workouts.length;
+        let last7 = 0;
+        let last30 = 0;
+
+        for (const w of workouts) {
+          const diff = diffDaysYMD(w.date, today);
+          if (diff >= 0 && diff < 7) last7++;
+          if (diff >= 0 && diff < 30) last30++;
+        }
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('stat7Days').textContent = last7;
+        document.getElementById('stat30Days').textContent = last30;
+
+        // Filtry
+        const filtersEl = document.getElementById('historyFilters');
+        filtersEl.innerHTML = '';
+        const filterNames = ['Wszystkie', ...BODY_PARTS.map(p => p.id)];
+        for (const name of filterNames) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'filter-chip' + (activeHistoryFilter === name ? ' active' : '');
+          chip.textContent = name;
+          chip.addEventListener('click', () => {
+            activeHistoryFilter = name;
+            renderHistoryView();
+          });
+          filtersEl.appendChild(chip);
+        }
+
+        // Lista posortowana od najnowszych (po dacie, potem po czasie dodania)
+        const filtered = workouts
+          .filter(w => activeHistoryFilter === 'Wszystkie' || w.part === activeHistoryFilter)
+          .slice()
+          .sort((a, b) => {
+            if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+
+        const listEl = document.getElementById('historyList');
+        listEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="empty-box">Brak zapisanych treningów dla wybranego filtra.</div>';
+          return;
+        }
+
+        for (const w of filtered) {
+          const diff = diffDaysYMD(w.date, today);
+          const item = document.createElement('div');
+          item.className = 'history-item';
+
+          const noteHtml = w.note
+            ? `<div class="history-note">${escapeHtml(w.note)}</div>`
+            : '';
+
+          item.innerHTML = `
+            <div class="history-main">
+              <div class="history-top">
+                <span class="history-part">${escapeHtml(w.part)}</span>
+                <span class="history-date">${formatDisplayDate(w.date)} (${formatDaysAgo(diff)})</span>
+              </div>
+              ${noteHtml}
+            </div>
+            <button type="button" class="btn-delete" aria-label="Usuń wpis" data-delete-id="${escapeHtml(w.id)}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/>
+                <path d="M14 11v6"/>
+              </svg>
+            </button>
+          `;
+
+          listEl.appendChild(item);
+        }
+
+        listEl.querySelectorAll('[data-delete-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-id');
+            const entry = workouts.find(x => x.id === id);
+            if (!entry) return;
+            openConfirm(
+              'Usunąć trening?',
+              `Czy na pewno chcesz usunąć wpis: ${entry.part} (${formatDisplayDate(entry.date)})?`,
+              () => {
+                workouts = workouts.filter(x => x.id !== id);
+                saveWorkouts();
+                renderAll();
+                showToast('Usunięto wpis z historii.', 'info');
+              }
+            );
+          });
+        });
+      }
+
+      /* =========================================
+         OPERACJE NA DANYCH
+         ========================================= */
+      function addWorkoutEntry(part, date, note) {
+        const entry = {
+          id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          part,
+          date,
+          note: (note || '').trim(),
+          createdAt: Date.now()
+        };
+        workouts.push(entry);
+        saveWorkouts();
+        renderAll();
+      }
+
+      function renderAll() {
+        renderRecommendedView();
+        renderLogView();
+        renderHistoryView();
+      }
+
+      /* =========================================
+         EKSPORT / IMPORT / PRZYKŁADOWE DANE
+         ========================================= */
+      function exportJSON() {
+        const payload = {
+          app: 'Dziennik Treningów (GymLog)',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          workouts
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        downloadBlob(blob, `dziennik-treningow-${getTodayYMD()}.json`);
+        showToast('Pobrano kopię zapasową (JSON).');
+      }
+
+      function exportCSV() {
+        // UTF-8 BOM + średnik dla bezproblemowego otwierania w polskim Excelu
+        const header = ['Data', 'Partia', 'Notatka'];
+        const rows = workouts
+          .slice()
+          .sort((a, b) => (a.date < b.date ? 1 : -1))
+          .map(w => [
+            w.date,
+            w.part,
+            (w.note || '').replace(/"/g, '""')
+          ]);
+
+        const csvLines = [
+          header.join(';'),
+          ...rows.map(r => r.map(v => `"${v}"`).join(';'))
+        ];
+        const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        downloadBlob(blob, `dziennik-treningow-${getTodayYMD()}.csv`);
+        showToast('Pobrano arkusz historii (CSV).');
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function handleImportFile(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const list = Array.isArray(parsed) ? parsed : parsed.workouts;
+            if (!Array.isArray(list)) {
+              throw new Error('Nieprawidłowa struktura pliku.');
+            }
+            const validParts = new Set(BODY_PARTS.map(p => p.id));
+            const cleaned = list
+              .filter(item => item && validParts.has(item.part) && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+              .map((item, i) => ({
+                id: item.id || `imp_${Date.now()}_${i}`,
+                part: item.part,
+                date: item.date,
+                note: typeof item.note === 'string' ? item.note : '',
+                createdAt: item.createdAt || Date.now()
+              }));
+
+            if (cleaned.length === 0) {
+              showToast('Plik nie zawiera poprawnych wpisów treningowych.', 'error');
+              return;
+            }
+
+            openConfirm(
+              'Importować dane?',
+              `Znaleziono ${cleaned.length} wpisów. Zastąpić obecne dane zaimportowaną kopią?`,
+              () => {
+                workouts = cleaned;
+                saveWorkouts();
+                renderAll();
+                closeSettingsModal();
+                showToast(`Zaimportowano ${cleaned.length} treningów.`);
+              }
+            );
+          } catch (err) {
+            showToast('Błąd importu: nieprawidłowy plik JSON.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function loadSampleData() {
+        const today = getTodayYMD();
+        const sample = [
+          { id: 's1', part: 'Klata',   date: addDaysYMD(today, -2), note: 'Wyciskanie sztangi 4x8', createdAt: Date.now() - 50000 },
+          { id: 's2', part: 'Nogi',    date: addDaysYMD(today, -5), note: 'Przysiady + wykroki',    createdAt: Date.now() - 40000 },
+          { id: 's3', part: 'Biceps',  date: addDaysYMD(today, -6), note: 'Uginanie hantlami',      createdAt: Date.now() - 30000 },
+          { id: 's4', part: 'Triceps', date: addDaysYMD(today, -6), note: 'Pompki na poręczach',    createdAt: Date.now() - 20000 },
+          { id: 's5', part: 'Kardio',  date: addDaysYMD(today, -1), note: 'Bieżnia 30 min',         createdAt: Date.now() - 10000 }
+        ];
+        openConfirm(
+          'Załadować przykładowe dane?',
+          'Obecne wpisy zostaną zastąpione zestawem testowym (Klata 2 dni temu, Nogi 5 dni temu itd.).',
+          () => {
+            workouts = sample;
+            saveWorkouts();
+            renderAll();
+            closeSettingsModal();
+            showToast('Załadowano przykładowe dane testowe.');
+          }
+        );
+      }
+
+      /* =========================================
+         UI: NAWIGACJA, MODALE, TOASTY
+         ========================================= */
+      function switchTab(target) {
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+        document.getElementById(`view-${target}`).classList.add('active');
+        document.querySelector(`.nav-btn[data-target="${target}"]`).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openSettingsModal() {
+        document.getElementById('settingsModal').classList.add('open');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        confirmCallback = null;
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s';
+          setTimeout(() => toast.remove(), 250);
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function populateRulesTable() {
+        const tbody = document.getElementById('rulesTableBody');
+        tbody.innerHTML = BODY_PARTS.map(p => `
+          <tr>
+            <td><strong>${escapeHtml(p.id)}</strong></td>
+            <td>${p.days} ${pluralDni(p.days)}</td>
+          </tr>
+        `).join('');
+      }
+
+      /* =========================================
+         INICJALIZACJA ZDARZEŃ
+         ========================================= */
+      function init() {
+        workouts = loadWorkouts();
+        populateRulesTable();
+
+        // Dolna nawigacja
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-target')));
+        });
+
+        // Ekran Zapisz: data i przyciski
+        const dateInput = document.getElementById('workoutDate');
+        dateInput.value = getTodayYMD();
+        dateInput.addEventListener('change', renderLogView);
+
+        document.getElementById('btnDateToday').addEventListener('click', () => {
+          dateInput.value = getTodayYMD();
+          renderLogView();
+        });
+
+        document.getElementById('btnDateYesterday').addEventListener('click', () => {
+          dateInput.value = addDaysYMD(getTodayYMD(), -1);
+          renderLogView();
+        });
+
+        document.getElementById('btnSaveWorkout').addEventListener('click', () => {
+          if (!selectedPartForLog) return;
+          const date = dateInput.value || getTodayYMD();
+          const noteInput = document.getElementById('workoutNote');
+          addWorkoutEntry(selectedPartForLog, date, noteInput.value);
+          showToast(`Zapisano: ${selectedPartForLog} (${formatDisplayDate(date)})`);
+          noteInput.value = '';
+          selectedPartForLog = null;
+          renderLogView();
+        });
+
+        // Modal Kopia / Zasady
+        document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+        document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+        document.getElementById('settingsModal').addEventListener('click', (e) => {
+          if (e.target.id === 'settingsModal') closeSettingsModal();
+        });
+
+        document.getElementById('btnExportJson').addEventListener('click', exportJSON);
+        document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+        document.getElementById('btnLoadSample').addEventListener('click', loadSampleData);
+
+        const fileInput = document.getElementById('importFileInput');
+        document.getElementById('btnImportJson').addEventListener('click', () => {
+          fileInput.value = '';
+          fileInput.click();
+        });
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleImportFile(e.target.files[0]);
+          }
+        });
+
+        document.getElementById('btnClearAll').addEventListener('click', () => {
+          openConfirm(
+            'Wyczyścić wszystkie dane?',
+            'Ta operacja trwale usunie całą historię treningów z tego urządzenia. Zalecamy najpierw pobrać kopię JSON.',
+            () => {
+              workouts = [];
+              saveWorkouts();
+              renderAll();
+              closeSettingsModal();
+              showToast('Wyczyszczono wszystkie dane.', 'info');
+            }
+          );
+        });
+
+        // Modal potwierdzenia
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (typeof confirmCallback === 'function') confirmCallback();
+          closeConfirm();
+        });
+
+        renderAll();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
